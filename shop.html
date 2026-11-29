@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#142b4a">
+<title>Local Fashion – Shop Owner</title>
+<style>
+:root{--navy:#142b4a;--orange:#f47721;--bg:#f4f6fa;--ink:#172235;--muted:#697586;--line:#e4e8ef}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:white;padding:17px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:5}
+.brand{font-weight:800;font-size:19px}.brand span{color:#ff9a4d}.sub{font-size:12px;color:#d6deea}
+main{max-width:1000px;margin:auto;padding:16px}.welcome{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:18px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px}
+select,input,textarea,button{font:inherit}select,input,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink)}
+button{border:0;border-radius:10px;padding:11px 14px;background:var(--orange);color:white;font-weight:700;cursor:pointer}
+button.secondary{background:#e9eef5;color:var(--navy)}button.danger{background:#b93838}.tabs{display:flex;gap:8px;overflow:auto;margin:14px 0}.tabs button{white-space:nowrap;background:#e6ebf2;color:var(--navy)}.tabs button.active{background:var(--navy);color:white}
+.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px #13243a08}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#f7f8fb;padding:13px;border-radius:12px}.stat b{font-size:23px;display:block}.stat small{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{margin-bottom:11px}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
+.product{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px;margin:9px 0}.product img{width:76px;height:76px;object-fit:cover;border-radius:9px;background:#eef1f5}.product-info{flex:1;min-width:0}.product-info b{display:block}.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.actions button{padding:7px 10px;font-size:12px}
+.order{border:1px solid var(--line);padding:12px;border-radius:12px;margin:9px 0}.pill{font-size:11px;background:#fff1e6;color:#9a4b0b;padding:4px 8px;border-radius:20px}
+.hidden{display:none!important}.preview{width:100%;max-height:190px;object-fit:contain;background:#f4f6fa;border-radius:10px;margin-top:8px}.notice{background:#fff6e9;border:1px solid #ffdfb5;padding:10px;border-radius:10px;color:#79410c;font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:14px}
+@media(max-width:600px){.stats{grid-template-columns:repeat(3,1fr)}.stat{padding:10px}.stat b{font-size:19px}.grid{grid-template-columns:1fr}.product{align-items:flex-start}.product img{width:66px;height:66px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">LF <span>Local Fashion</span></div><div class="sub">Shop Owner Dashboard · Demo</div></div><button class="secondary" onclick="toggleLang()" id="langBtn">मराठी</button></header>
+<main>
+<div class="welcome"><div><h1 id="welcomeTitle">Welcome, Shop Owner</h1><div class="muted">Manage your products and orders in one place.</div></div><div style="min-width:170px"><select id="shopName" onchange="updateShopName()"><option>Sai Fashion</option><option>Fashion Point</option><option>Kids World</option><option>Urban Trends</option></select></div></div>
+<div class="stats"><div class="stat"><b id="productCount">0</b><small>Products</small></div><div class="stat"><b id="orderCount">3</b><small>New orders</small></div><div class="stat"><b>10%</b><small>Platform commission</small></div></div>
+<div class="tabs"><button class="active" onclick="showTab('products',this)">Products</button><button onclick="showTab('orders',this)">Orders</button><button onclick="showTab('profile',this)">Shop profile</button></div>
+<section id="products" class="panel">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>My products</h2><button onclick="newProduct()">+ Add product</button></div>
+<div class="notice">Demo mode: changes are held in this browser page only. Connect the secure database and owner login before accepting real orders.</div>
+<div id="productList"></div>
+</section>
+<section id="orders" class="panel hidden"><h2>Incoming orders</h2><div class="muted">Sample orders for layout preview.</div><div id="orderList"></div></section>
+<section id="profile" class="panel hidden"><h2>Shop profile</h2>
+<div class="field"><label>Shop name</label><input id="profileName" value="Sai Fashion"></div>
+<div class="field"><label>Owner name</label><input placeholder="Enter owner name"></div>
+<div class="field"><label>Mobile number</label><input placeholder="Enter contact number" inputmode="tel"></div>
+<div class="field"><label>Shop address</label><textarea rows="3" placeholder="Enter shop address"></textarea></div>
+<div class="field"><label>About your shop</label><textarea rows="3" placeholder="Short shop description"></textarea></div>
+<button onclick="saveProfile()">Save profile (demo)</button>
+</section>
+</main>
+<footer>Local Fashion · Your City's Fashion, Just a Click Away!</footer>
+<div id="modal" class="hidden" style="position:fixed;inset:0;background:#07142699;z-index:10;overflow:auto;padding:18px">
+<div class="panel" style="max-width:520px;margin:30px auto">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 id="formTitle">Add product</h2><button class="secondary" onclick="closeForm()">✕</button></div>
+<input type="hidden" id="editId">
+<div class="field"><label>Product name *</label><input id="pName" placeholder="e.g. Cotton kurti"></div>
+<div class="grid"><div class="field"><label>Price (₹) *</label><input id="pPrice" type="number" min="0" placeholder="599"></div><div class="field"><label>Stock quantity</label><input id="pStock" type="number" min="0" value="10"></div></div>
+<div class="grid"><div class="field"><label>Category</label><select id="pCategory"><option>Men</option><option>Women</option><option>Kids</option><option>Footwear</option><option>Accessories</option></select></div><div class="field"><label>Sizes</label><input id="pSizes" placeholder="S, M, L, XL"></div></div>
+<div class="field"><label>Colours</label><input id="pColors" placeholder="Black, Blue"></div>
+<div class="field"><label>Product photo (camera or gallery)</label><input id="pImage" type="file" accept="image/*" capture="environment" onchange="previewImage(event)"><img id="imagePreview" class="preview hidden" alt="Product image preview"></div>
+<div class="field"><label>Description</label><textarea id="pDesc" rows="3" placeholder="Product details"></textarea></div>
+<div style="display:flex;gap:8px"><button onclick="saveProduct()">Save product</button><button class="secondary" onclick="closeForm()">Cancel</button></div>
+</div></div>
+<script>
+let products=[
+{id:1,name:"Women's Printed Kurti",price:599,stock:12,category:"Women",sizes:"S, M, L, XL",colors:"Pink, Blue",desc:"Comfortable daily-wear kurti",image:""},
+{id:2,name:"Men's Casual Shirt",price:799,stock:8,category:"Men",sizes:"M, L, XL",colors:"White, Navy",desc:"Casual cotton shirt",image:""},
+{id:3,name:"Kids Party Dress",price:699,stock:5,category:"Kids",sizes:"2Y, 4Y, 6Y",colors:"Red, Yellow",desc:"Party wear",image:""}
+];
+let orders=[{id:"LF-1042",customer:"Aarav P.",item:"Printed Kurti × 1",amount:599,status:"New"},{id:"LF-1038",customer:"Sneha K.",item:"Casual Shirt × 1",amount:799,status:"Accepted"},{id:"LF-1031",customer:"Rohan S.",item:"Kids Party Dress × 1",amount:699,status:"Dispatched"}];
+let photoData="";
+function showTab(id,btn){document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));document.getElementById(id).classList.remove("hidden");document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));btn.classList.add("active")}
+function updateShopName(){document.getElementById("profileName").value=document.getElementById("shopName").value}
+function renderProducts(){document.getElementById("productCount").textContent=products.length;let el=document.getElementById("productList");el.innerHTML="";if(!products.length){el.innerHTML='<p class="muted">No products yet. Tap Add product to get started.</p>';return}products.forEach(p=>{let d=document.createElement("div");d.className="product";let img=document.createElement("img");img.src=p.image||"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect width='100%25' height='100%25' fill='%23edf0f5'/%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' fill='%23717b8b' font-size='12'%3ENo photo%3C/text%3E%3C/svg%3E";let info=document.createElement("div");info.className="product-info";let title=document.createElement("b");title.textContent=p.name;let details=document.createElement("div");details.className="muted";details.textContent="₹"+p.price+" · Stock "+p.stock+" · "+p.category;let actions=document.createElement("div");actions.className="actions";let edit=document.createElement("button");edit.className="secondary";edit.textContent="Edit";edit.onclick=()=>editProduct(p.id);let del=document.createElement("button");del.className="danger";del.textContent="Delete";del.onclick=()=>deleteProduct(p.id);actions.append(edit,del);info.append(title,details,actions);d.append(img,info);el.append(d)})}
+function newProduct(){document.getElementById("formTitle").textContent="Add product";document.getElementById("editId").value="";["pName","pPrice","pSizes","pColors","pDesc"].forEach(id=>document.getElementById(id).value="");document.getElementById("pStock").value=10;document.getElementById("pCategory").value="Men";photoData="";document.getElementById("pImage").value="";document.getElementById("imagePreview").classList.add("hidden");document.getElementById("modal").classList.remove("hidden")}
+function editProduct(id){let p=products.find(x=>x.id===id);newProduct();document.getElementById("formTitle").textContent="Edit product";document.getElementById("editId").value=id;document.getElementById("pName").value=p.name;document.getElementById("pPrice").value=p.price;document.getElementById("pStock").value=p.stock;document.getElementById("pCategory").value=p.category;document.getElementById("pSizes").value=p.sizes;document.getElementById("pColors").value=p.colors;document.getElementById("pDesc").value=p.desc;photoData=p.image;if(p.image){let im=document.getElementById("imagePreview");im.src=p.image;im.classList.remove("hidden")}}
+function previewImage(e){let f=e.target.files[0];if(!f)return;if(f.size>5*1024*1024){alert("Please choose an image under 5 MB.");e.target.value="";return}let r=new FileReader();r.onload=()=>{photoData=r.result;let im=document.getElementById("imagePreview");im.src=photoData;im.classList.remove("hidden")};r.readAsDataURL(f)}
+function saveProduct(){let name=document.getElementById("pName").value.trim(),price=Number(document.getElementById("pPrice").value);if(!name||!price||price<0){alert("Enter product name and a valid price.");return}let id=Number(document.getElementById("editId").value);let p={id:id||Date.now(),name,price,stock:Number(document.getElementById("pStock").value)||0,category:document.getElementById("pCategory").value,sizes:document.getElementById("pSizes").value,colors:document.getElementById("pColors").value,desc:document.getElementById("pDesc").value,image:photoData};if(id)products=products.map(x=>x.id===id?p:x);else products.unshift(p);renderProducts();closeForm()}
+function deleteProduct(id){if(confirm("Delete this product from the demo list?")){products=products.filter(p=>p.id!==id);renderProducts()}}
+function closeForm(){document.getElementById("modal").classList.add("hidden")}
+function renderOrders(){let el=document.getElementById("orderList");el.innerHTML="";orders.forEach(o=>{let d=document.createElement("div");d.className="order";let top=document.createElement("div");top.innerHTML="<b>"+o.id+"</b> <span class='pill'>"+o.status+"</span>";let detail=document.createElement("p");detail.className="muted";detail.textContent=o.customer+" · "+o.item+" · ₹"+o.amount;d.append(top,detail);if(o.status==="New"){let b=document.createElement("button");b.textContent="Accept order";b.onclick=()=>{o.status="Accepted";renderOrders()};d.append(b)}else if(o.status==="Accepted"){let b=document.createElement("button");b.textContent="Mark dispatched";b.onclick=()=>{o.status="Dispatched";renderOrders()};d.append(b)}el.append(d)})}
+function saveProfile(){document.getElementById("shopName").options[document.getElementById("shopName").selectedIndex].text=document.getElementById("profileName").value||"My Shop";alert("Profile updated in this demo page only.")}
+function toggleLang(){let b=document.getElementById("langBtn");let mr=b.textContent==="मराठी";b.textContent=mr?"English":"मराठी";document.getElementById("welcomeTitle").textContent=mr?"दुकान मालक, स्वागत आहे":"Welcome, Shop Owner";document.querySelector(".sub").textContent=mr?"दुकान मालक डॅशबोर्ड · डेमो":"Shop Owner Dashboard · Demo"}
+renderProducts();renderOrders();
+</script>
+</body></html>
