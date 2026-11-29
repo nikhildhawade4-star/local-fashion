@@ -1,0 +1,401 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#142b4a">
+<title>Local Fashion - Shop Dashboard</title>
+<style>
+:root{--navy:#142b4a;--orange:#f47721;--bg:#f4f6fa;--ink:#172235;--muted:#697586;--line:#e4e8ef}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui}
+header{background:var(--navy);color:white;padding:16px;display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:20px;font-weight:800}.brand span{color:#ff9848}
+main{max-width:850px;margin:20px auto;padding:13px}
+.panel{background:white;padding:18px;border-radius:14px;border:1px solid var(--line);margin-bottom:16px}
+h2{margin-top:0}
+input,select,textarea,button{width:100%;padding:12px;margin:6px 0;font:inherit;border-radius:9px}
+input,select,textarea{border:1px solid var(--line);background:white}
+button{background:var(--orange);color:white;border:0;font-weight:700;cursor:pointer}
+button:disabled{opacity:.5}
+.secondary{background:#e9eef5;color:var(--navy)}
+.danger{background:#c43d3d}
+.hidden{display:none!important}
+.muted{color:var(--muted);font-size:13px}
+.notice{padding:12px;background:#fff4e6;border-radius:9px;margin:12px 0}
+#message,#applicationMessage{white-space:pre-wrap;margin-top:10px;font-weight:600}
+.product{display:flex;gap:13px;border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0;align-items:center}
+.product img{width:95px;height:100px;object-fit:cover;border-radius:9px;background:#edf0f5}
+.productInfo{flex:1;min-width:0}
+.productInfo h3{margin:0 0 5px}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.actions button{width:auto;flex:1}
+#preview{max-width:140px;max-height:140px;object-fit:cover;border-radius:10px}
+@media(max-width:480px){.product{align-items:flex-start}.product img{width:78px;height:85px}.actions{flex-direction:column}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="brand">LF <span>Local Fashion</span></div>
+ <div>Shop Partner</div>
+</header>
+
+<main>
+
+<section id="authPanel" class="panel">
+ <h2>Shop Owner Login</h2>
+ <p class="muted">Login to manage your clothing shop.</p>
+ <input id="email" type="email" placeholder="Email address">
+ <input id="password" type="password" placeholder="Password">
+ <button onclick="login()" id="loginButton">Login</button>
+ <div id="message"></div>
+</section>
+
+<section id="applicationPanel" class="panel hidden">
+ <h2>Register Your Shop</h2>
+ <input id="shopName" placeholder="Shop name">
+ <textarea id="description" placeholder="About your shop"></textarea>
+ <input id="shopPhone" placeholder="Shop contact number">
+ <textarea id="address" placeholder="Complete shop address"></textarea>
+ <button onclick="submitShop()">Submit Shop Application</button>
+ <div id="applicationMessage"></div>
+</section>
+
+<section id="pendingPanel" class="panel hidden">
+ <h2>Shop Application</h2>
+ <div id="pendingMessage"></div>
+ <button class="secondary" onclick="logout()">Logout</button>
+</section>
+
+<section id="dashboard" class="hidden">
+ <div class="panel">
+  <h2 id="welcome">Shop Dashboard</h2>
+  <p class="muted" id="ownerEmail"></p>
+  <div class="notice">Your products will appear in the Local Fashion customer app after they are saved as active and your shop is approved.</div>
+  <button class="secondary" onclick="logout()">Logout</button>
+ </div>
+
+ <div class="panel">
+  <h2 id="formTitle">Add New Product</h2>
+  <input id="productName" placeholder="Product name">
+  <select id="category">
+   <option value="">Select category</option>
+   <option>Men</option>
+   <option>Women</option>
+   <option>Kids</option>
+   <option>Accessories</option>
+   <option>Footwear</option>
+  </select>
+  <textarea id="productDescription" placeholder="Product description"></textarea>
+  <input id="price" type="number" min="1" step="0.01" placeholder="Selling price (₹)">
+  <input id="stock" type="number" min="0" step="1" placeholder="Available stock">
+  <input id="sizes" placeholder="Sizes separated by commas (S, M, L, XL)">
+  <input id="colors" placeholder="Colours separated by commas (Black, Blue, Red)">
+  <label class="muted">Upload product photo</label>
+  <input id="photo" type="file" accept="image/jpeg,image/png,image/webp" onchange="previewImage()">
+  <img id="preview" class="hidden" alt="Product preview">
+  <button id="saveButton" onclick="saveProduct()">Save Product</button>
+  <button class="secondary hidden" id="cancelButton" onclick="resetForm()">Cancel Edit</button>
+  <div id="productMessage"></div>
+ </div>
+
+ <div class="panel">
+  <h2>My Products</h2>
+  <button class="secondary" onclick="loadProducts()">Refresh Products</button>
+  <div id="productList">Loading products...</div>
+ </div>
+</section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
+<script>
+let currentUser=null;
+let currentShop=null;
+let editingProduct=null;
+
+function el(id){return document.getElementById(id)}
+function say(id,text){el(id).textContent=text}
+function show(id){el(id).classList.remove("hidden")}
+function hide(id){el(id).classList.add("hidden")}
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+async function login(){
+ const email=el("email").value.trim();
+ const password=el("password").value;
+ if(!email||!password){say("message","Enter email and password.");return}
+
+ el("loginButton").disabled=true;
+ try{
+  const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+  if(error)throw error;
+  currentUser=data.user;
+  await startDashboard();
+ }catch(error){
+  say("message",error.message);
+ }finally{
+  el("loginButton").disabled=false;
+ }
+}
+
+async function startDashboard(){
+ hide("authPanel");
+ const {data:shops,error}=await supabaseClient
+  .from("shops")
+  .select("id,shop_name,status,owner_id")
+  .eq("owner_id",currentUser.id);
+
+ if(error){
+  show("authPanel");
+  say("message","Unable to load shop: "+error.message);
+  return;
+ }
+
+ if(!shops||shops.length===0){
+  show("applicationPanel");
+  return;
+ }
+
+ currentShop=shops[0];
+
+ if(currentShop.status!=="approved"){
+  show("pendingPanel");
+  say("pendingMessage","Shop: "+currentShop.shop_name+"\nStatus: "+currentShop.status+"\nYour shop must be approved before adding products.");
+  return;
+ }
+
+ hide("applicationPanel");
+ hide("pendingPanel");
+ show("dashboard");
+ el("welcome").textContent=currentShop.shop_name+" Dashboard";
+ el("ownerEmail").textContent=currentUser.email;
+ await loadProducts();
+}
+
+async function submitShop(){
+ const name=el("shopName").value.trim();
+ const description=el("description").value.trim();
+ const phone=el("shopPhone").value.trim();
+ const address=el("address").value.trim();
+
+ if(!name||!phone||!address){
+  say("applicationMessage","Please complete shop name, phone and address.");
+  return;
+ }
+
+ try{
+  const {error}=await supabaseClient.from("shops").insert({
+   owner_id:currentUser.id,
+   shop_name:name,
+   description,
+   phone,
+   address,
+   city:"Ahilyanagar",
+   status:"pending"
+  });
+  if(error)throw error;
+  say("applicationMessage","Application submitted successfully!");
+  await startDashboard();
+ }catch(error){
+  say("applicationMessage","Error: "+error.message);
+ }
+}
+
+function previewImage(){
+ const file=el("photo").files[0];
+ if(!file){hide("preview");return}
+ if(file.size>5*1024*1024){
+  say("productMessage","Image must be smaller than 5 MB.");
+  el("photo").value="";
+  hide("preview");
+  return;
+ }
+ el("preview").src=URL.createObjectURL(file);
+ show("preview");
+}
+
+function resetForm(){
+ editingProduct=null;
+ ["productName","productDescription","price","stock","sizes","colors"].forEach(id=>el(id).value="");
+ el("category").value="";
+ el("photo").value="";
+ el("preview").removeAttribute("src");
+ hide("preview");
+ hide("cancelButton");
+ el("formTitle").textContent="Add New Product";
+ el("saveButton").textContent="Save Product";
+ say("productMessage","");
+}
+
+async function saveProduct(){
+ const name=el("productName").value.trim();
+ const category=el("category").value;
+ const description=el("productDescription").value.trim();
+ const price=Number(el("price").value);
+ const stock=Number(el("stock").value);
+ const sizes=el("sizes").value.split(",").map(x=>x.trim()).filter(Boolean);
+ const colors=el("colors").value.split(",").map(x=>x.trim()).filter(Boolean);
+ const file=el("photo").files[0];
+
+ if(!name||!category||!price||price<=0||el("stock").value===""||stock<0||!Number.isInteger(stock)){
+  say("productMessage","Enter a name, category, valid price and whole-number stock.");
+  return;
+ }
+
+ if(file&&(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024)){
+  say("productMessage","Choose a JPG, PNG or WebP image smaller than 5 MB.");
+  return;
+ }
+
+ el("saveButton").disabled=true;
+ say("productMessage","Saving product...");
+
+ try{
+  let image_url=editingProduct?.image_url||null;
+
+  if(file){
+   const extension=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+   const filePath=currentShop.id+"/"+crypto.randomUUID()+"."+extension;
+   const {error:uploadError}=await supabaseClient.storage
+    .from("product-images")
+    .upload(filePath,file,{contentType:file.type,upsert:false});
+   if(uploadError)throw uploadError;
+
+   const {data:urlData}=supabaseClient.storage
+    .from("product-images").getPublicUrl(filePath);
+   image_url=urlData.publicUrl;
+  }
+
+  const product={
+   shop_id:currentShop.id,
+   product_name:name,
+   category,
+   description,
+   price,
+   stock,
+   sizes,
+   colors,
+   image_url,
+   status:"active"
+  };
+
+  let result;
+  if(editingProduct){
+   result=await supabaseClient.from("products")
+    .update(product).eq("id",editingProduct.id).eq("shop_id",currentShop.id);
+  }else{
+   result=await supabaseClient.from("products").insert(product);
+  }
+
+  if(result.error)throw result.error;
+
+  say("productMessage","Product saved successfully!");
+  resetForm();
+  await loadProducts();
+ }catch(error){
+  say("productMessage","Error: "+error.message);
+ }finally{
+  el("saveButton").disabled=false;
+ }
+}
+
+async function loadProducts(){
+ el("productList").textContent="Loading products...";
+ try{
+  const {data,error}=await supabaseClient.from("products")
+   .select("id,product_name,description,category,price,stock,sizes,colors,image_url,status")
+   .eq("shop_id",currentShop.id)
+   .order("product_name");
+
+  if(error)throw error;
+  if(!data||data.length===0){
+   el("productList").textContent="No products added yet. Add your first product above.";
+   return;
+  }
+
+  el("productList").innerHTML=data.map(p=>`
+   <article class="product">
+    ${p.image_url?`<img src="${escapeHTML(p.image_url)}" alt="">`:`<img src="https://placehold.co/100x100?text=Product" alt="">`}
+    <div class="productInfo">
+     <h3>${escapeHTML(p.product_name)}</h3>
+     <div><b>₹${Number(p.price).toFixed(2)}</b></div>
+     <div class="muted">${escapeHTML(p.category)} · Stock: ${Number(p.stock)}</div>
+     <div class="muted">Sizes: ${escapeHTML((p.sizes||[]).join(", ")||"Not specified")}</div>
+     <div class="muted">Colours: ${escapeHTML((p.colors||[]).join(", ")||"Not specified")}</div>
+     <div class="actions">
+      <button onclick="editProduct('${p.id}')">Edit</button>
+      <button class="danger" onclick="deleteProduct('${p.id}')">Delete</button>
+     </div>
+    </div>
+   </article>`).join("");
+
+  window.productCache=data;
+ }catch(error){
+  el("productList").textContent="Could not load products: "+error.message;
+ }
+}
+
+function editProduct(id){
+ const p=(window.productCache||[]).find(x=>x.id===id);
+ if(!p)return;
+ editingProduct=p;
+ el("productName").value=p.product_name||"";
+ el("category").value=p.category||"";
+ el("productDescription").value=p.description||"";
+ el("price").value=p.price;
+ el("stock").value=p.stock;
+ el("sizes").value=(p.sizes||[]).join(", ");
+ el("colors").value=(p.colors||[]).join(", ");
+ el("photo").value="";
+ if(p.image_url){el("preview").src=p.image_url;show("preview")}
+ else hide("preview");
+ el("formTitle").textContent="Edit Product";
+ el("saveButton").textContent="Update Product";
+ show("cancelButton");
+ say("productMessage","Editing "+p.product_name);
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+async function deleteProduct(id){
+ if(!confirm("Delete this product?"))return;
+ try{
+  const {error}=await supabaseClient.from("products")
+   .delete().eq("id",id).eq("shop_id",currentShop.id);
+  if(error)throw error;
+  say("productMessage","Product deleted.");
+  await loadProducts();
+ }catch(error){
+  say("productMessage","Delete failed: "+error.message);
+ }
+}
+
+async function logout(){
+ await supabaseClient.auth.signOut();
+ location.reload();
+}
+
+async function start(){
+ try{
+  const {data,error}=await supabaseClient.auth.getSession();
+  if(error)throw error;
+  if(data.session){
+   currentUser=data.session.user;
+   await startDashboard();
+  }
+ }catch(error){
+  say("message",error.message);
+ }
+}
+start();
+</script>
+</body>
+</html>
