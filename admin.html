@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10233f">
+<title>Local Fashion — Admin Dashboard</title>
+<style>
+:root{--navy:#10233f;--navy2:#19395f;--orange:#f47721;--bg:#f3f6fa;--ink:#182536;--muted:#718096;--line:#e5eaf1;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial}
+header{background:var(--navy);color:white;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:5}
+.brand{font-size:20px;font-weight:800;letter-spacing:.2px}.brand span{color:var(--orange)}.sub{font-size:12px;color:#c6d3e3}
+button,select,input{font:inherit}button{cursor:pointer;border:0;border-radius:9px;padding:10px 13px;font-weight:650}
+.topbtn{background:#ffffff18;color:white;border:1px solid #ffffff35}
+.layout{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 66px)}
+aside{background:var(--navy);padding:14px;color:white}.nav{display:grid;gap:6px;position:sticky;top:84px}
+.nav button{text-align:left;color:#dce6f2;background:transparent;padding:12px}.nav button.active,.nav button:hover{background:var(--navy2);color:white;border-left:3px solid var(--orange)}
+main{padding:22px;max-width:1400px;width:100%;margin:auto}.heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.heading h1{font-size:24px;margin:0}.muted{color:var(--muted);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:18px}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 2px 8px #1a2d4510}.statlabel{color:var(--muted);font-size:13px}.statvalue{font-size:27px;font-weight:800;margin-top:5px}.orange{color:var(--orange)}
+.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:17px;margin-bottom:16px}.panel h2{font-size:17px;margin:0 0 13px}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:12px}.toolbar input,.toolbar select,.field input,.field select,.field textarea{border:1px solid var(--line);border-radius:9px;padding:10px;background:white;min-width:0}.toolbar input{flex:1;min-width:160px}
+.primary{background:var(--orange);color:white}.secondary{background:#edf2f8;color:var(--navy)}.danger{background:#fff0ee;color:#c33}.success{background:#e9f8ef;color:#167342}
+table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:12px 9px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:700;background:#fafbfd} .tablewrap{overflow:auto}
+.pill{display:inline-block;padding:4px 8px;border-radius:20px;font-size:11px;font-weight:700;background:#edf2f8;color:#40536a}.pill.pending{background:#fff4df;color:#98620b}.pill.approved,.pill.delivered,.pill.active{background:#e7f7ee;color:#177245}.pill.rejected,.pill.suspended,.pill.cancelled{background:#ffeded;color:#b42b2b}
+.grid2{display:grid;grid-template-columns:1.2fr .8fr;gap:15px}.barrow{display:flex;align-items:center;gap:10px;margin:12px 0;font-size:13px}.bar{height:9px;background:#edf1f6;border-radius:9px;flex:1;overflow:hidden}.bar i{display:block;height:100%;background:var(--orange);border-radius:9px}
+.hidden{display:none!important}.empty{padding:25px;text-align:center;color:var(--muted)}.field{display:grid;gap:6px;margin:10px 0}.field label{font-size:13px;font-weight:650}.modal{position:fixed;inset:0;background:#0d1b2bb0;display:grid;place-items:center;padding:16px;z-index:10}.modalbox{background:white;border-radius:15px;padding:20px;width:min(460px,100%)}.modalbox h2{margin-top:0}.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}.note{background:#fff8ed;border:1px solid #ffe1bd;padding:12px;border-radius:10px;font-size:13px;color:#77501d}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}aside{padding:8px;overflow:auto}.nav{display:flex;position:static;width:max-content}.nav button{white-space:nowrap;padding:9px 11px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}main{padding:14px}.heading h1{font-size:21px}}
+@media(max-width:420px){.stats{gap:8px}.card{padding:12px}.statvalue{font-size:22px}header{padding:13px}.sub{display:none}}
+</style>
+</head>
+<body>
+<header><div><div class="brand"><span>LF</span> Local Fashion</div><div class="sub">Super Admin Control Centre · Ahilyanagar</div></div><div><button class="topbtn" id="langBtn">मराठी</button> <button class="topbtn" onclick="alert('Demo dashboard: authentication will be added during Firebase integration.')">Admin</button></div></header>
+<div class="layout">
+<aside><nav class="nav" id="nav">
+<button class="active" data-page="overview">▦ &nbsp; Overview</button>
+<button data-page="shops">▣ &nbsp; Shop Management</button>
+<button data-page="products">◇ &nbsp; Products</button>
+<button data-page="orders">▤ &nbsp; Orders</button>
+<button data-page="commission">₹ &nbsp; Commission</button>
+<button data-page="delivery">➜ &nbsp; Delivery</button>
+<button data-page="reports">▥ &nbsp; Reports</button>
+<button data-page="settings">⚙ &nbsp; Settings</button>
+</nav></aside>
+<main>
+<section id="overview" class="page">
+<div class="heading"><div><h1>Dashboard Overview</h1><div class="muted">Your marketplace at a glance</div></div><button class="primary" onclick="showPage('shops')">Review shops</button></div>
+<div class="stats">
+<div class="card"><div class="statlabel">Total shops</div><div class="statvalue" id="statShops">4</div><div class="muted">2 awaiting approval</div></div>
+<div class="card"><div class="statlabel">Total customers</div><div class="statvalue">186</div><div class="muted">Demo figure</div></div>
+<div class="card"><div class="statlabel">Orders</div><div class="statvalue" id="statOrders">38</div><div class="muted">Across all shops</div></div>
+<div class="card"><div class="statlabel">Commission earned</div><div class="statvalue orange" id="statCommission">₹8,450</div><div class="muted">Demo figure · 10%</div></div>
+</div>
+<div class="grid2">
+<div class="panel"><h2>Recent orders</h2><div class="tablewrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Amount</th><th>Status</th></tr></thead><tbody id="recentOrders"></tbody></table></div></div>
+<div class="panel"><h2>Shop approval queue</h2><div id="queue"></div></div>
+</div>
+<div class="note">This is a clickable front-end demo using sample data. Real customer accounts, orders, payments, notifications and shop records will work after secure backend integration.</div>
+</section>
+<section id="shops" class="page hidden"><div class="heading"><div><h1>Shop Management</h1><div class="muted">Approve and manage local clothing partners</div></div><button class="primary" onclick="openShopModal()">+ Add shop</button></div><div class="panel"><div class="toolbar"><input id="shopSearch" placeholder="Search shop or owner..." oninput="renderShops()"><select id="shopFilter" onchange="renderShops()"><option value="">All statuses</option><option>Pending</option><option>Approved</option><option>Rejected</option><option>Suspended</option></select></div><div class="tablewrap"><table><thead><tr><th>Shop</th><th>Owner</th><th>Phone</th><th>Status</th><th>Actions</th></tr></thead><tbody id="shopsBody"></tbody></table></div></div></section>
+<section id="products" class="page hidden"><div class="heading"><div><h1>Product Management</h1><div class="muted">Marketplace-wide product moderation</div></div></div><div class="panel"><div class="toolbar"><input id="productSearch" placeholder="Search product or shop..." oninput="renderProducts()"><select id="productFilter" onchange="renderProducts()"><option value="">All products</option><option>Active</option><option>Hidden</option><option>Review</option></select></div><div class="tablewrap"><table><thead><tr><th>Product</th><th>Shop</th><th>Price</th><th>Visibility</th><th>Action</th></tr></thead><tbody id="productsBody"></tbody></table></div></div></section>
+<section id="orders" class="page hidden"><div class="heading"><div><h1>Order Management</h1><div class="muted">One customer checkout can contain multiple shop-wise suborders</div></div></div><div class="panel"><div class="toolbar"><input id="orderSearch" placeholder="Search order or customer..." oninput="renderOrders()"><select id="orderFilter" onchange="renderOrders()"><option value="">All statuses</option><option>Placed</option><option>Processing</option><option>Dispatched</option><option>Delivered</option><option>Cancelled</option></select></div><div class="tablewrap"><table><thead><tr><th>Order ID</th><th>Customer</th><th>Shops</th><th>Items</th><th>Payment</th><th>Total</th><th>Status</th></tr></thead><tbody id="ordersBody"></tbody></table></div></div></section>
+<section id="commission" class="page hidden"><div class="heading"><div><h1>Commission & Settlements</h1><div class="muted">Platform commission tracking</div></div></div><div class="stats"><div class="card"><div class="statlabel">Commission rate</div><div class="statvalue">10%</div></div><div class="card"><div class="statlabel">Gross product sales</div><div class="statvalue">₹84,500</div></div><div class="card"><div class="statlabel">Platform commission</div><div class="statvalue orange">₹8,450</div></div><div class="card"><div class="statlabel">Pending settlement</div><div class="statvalue">₹3,200</div></div></div><div class="panel"><h2>Commission calculation example</h2><p>Product value ₹1,000 × 10% = <b>₹100 platform commission</b>.</p><p class="muted">The ₹50 delivery fee per shop is shown separately and is not included in this sample commission calculation. Final tax, refund, gateway-fee and settlement rules must be confirmed before launch.</p></div></section>
+<section id="delivery" class="page hidden"><div class="heading"><div><h1>Delivery Management</h1><div class="muted">Track shop-wise shipments under customer checkouts</div></div></div><div class="panel"><h2>Delivery fee rule</h2><p><b>₹50 per shop per customer checkout.</b> Example: 2 shops = ₹100 delivery charge; 3 shops = ₹150.</p><div class="tablewrap"><table><thead><tr><th>Order</th><th>Shop</th><th>Delivery fee</th><th>Delivery status</th><th>Action</th></tr></thead><tbody id="deliveryBody"></tbody></table></div></div></section>
+<section id="reports" class="page hidden"><div class="heading"><div><h1>Reports</h1><div class="muted">Illustrative marketplace performance</div></div></div><div class="grid2"><div class="panel"><h2>Orders by status</h2><div class="barrow">Delivered <div class="bar"><i style="width:68%"></i></div>68%</div><div class="barrow">Processing <div class="bar"><i style="width:20%"></i></div>20%</div><div class="barrow">Cancelled <div class="bar"><i style="width:12%"></i></div>12%</div></div><div class="panel"><h2>Monthly summary</h2><p>Product sales <b>₹84,500</b></p><p>Platform commission <b>₹8,450</b></p><p>Orders <b>38</b></p><p class="muted">Sample figures for layout demonstration only.</p></div></div></section>
+<section id="settings" class="page hidden"><div class="heading"><div><h1>Platform Settings</h1><div class="muted">Configure Local Fashion marketplace rules</div></div></div><div class="panel"><h2>Business rules</h2><div class="field"><label>Platform commission (%)</label><input id="commissionRate" type="number" min="0" max="100" value="10"></div><div class="field"><label>Delivery fee per shop (₹)</label><input id="deliveryFee" type="number" min="0" value="50"></div><div class="field"><label>Launch city</label><input value="Ahilyanagar, Maharashtra" readonly></div><div class="field"><label>Customer payment options</label><input value="Online Payment + Cash on Delivery" readonly></div><button class="primary" onclick="saveSettings()">Save demo settings</button><p id="settingsMsg" class="muted"></p></div></section>
+<footer>Local Fashion · Admin Dashboard Prototype · Demo data only</footer>
+</main></div>
+<div id="shopModal" class="modal hidden"><div class="modalbox"><h2>Add a shop</h2><div class="field"><label>Shop name</label><input id="newShopName" placeholder="e.g. City Fashion"></div><div class="field"><label>Owner name</label><input id="newShopOwner" placeholder="Owner full name"></div><div class="field"><label>Phone number</label><input id="newShopPhone" placeholder="10-digit mobile number"></div><div class="actions"><button class="secondary" onclick="closeShopModal()">Cancel</button><button class="primary" onclick="addShop()">Add shop</button></div></div></div>
+<script>
+const shops=[
+{id:1,name:'Sai Fashion',owner:'Amit Patil',phone:'9876543210',status:'Pending'},
+{id:2,name:'Fashion Point',owner:'Sneha Jadhav',phone:'9876501234',status:'Approved'},
+{id:3,name:'Kids World',owner:'Rahul Shinde',phone:'9876512345',status:'Approved'},
+{id:4,name:'Urban Trends',owner:'Pooja More',phone:'9876523456',status:'Pending'}];
+const products=[
+{id:101,name:'Men Casual Shirt',shop:'Fashion Point',price:799,status:'Active'},
+{id:102,name:'Kids Party Frock',shop:'Kids World',price:999,status:'Review'},
+{id:103,name:'Women Kurti',shop:'Sai Fashion',price:599,status:'Active'},
+{id:104,name:'Denim Jacket',shop:'Urban Trends',price:1499,status:'Hidden'}];
+const orders=[
+{id:'LF-1008',customer:'Priya K.',shops:2,items:3,payment:'COD',total:1898,status:'Placed'},
+{id:'LF-1007',customer:'Aarav M.',shops:1,items:2,payment:'Online',total:1249,status:'Processing'},
+{id:'LF-1006',customer:'Neha S.',shops:3,items:4,payment:'Online',total:3297,status:'Dispatched'},
+{id:'LF-1005',customer:'Rohan P.',shops:1,items:1,payment:'COD',total:649,status:'Delivered'}];
+const deliveries=[{order:'LF-1008',shop:'Fashion Point',fee:50,status:'Pending'},{order:'LF-1008',shop:'Sai Fashion',fee:50,status:'Pending'},{order:'LF-1007',shop:'Kids World',fee:50,status:'Assigned'},{order:'LF-1006',shop:'3 shop shipments',fee:150,status:'In transit'}];
+const $=id=>document.getElementById(id);
+function showPage(id){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));$(id).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='shops')renderShops();if(id==='products')renderProducts();if(id==='orders')renderOrders();if(id==='delivery')renderDeliveries()}
+$('nav').addEventListener('click',e=>{let b=e.target.closest('button[data-page]');if(b)showPage(b.dataset.page)});
+function badge(s){return `<span class="pill ${s.toLowerCase()}">${s}</span>`}
+function renderShops(){let q=$('shopSearch').value.toLowerCase(),f=$('shopFilter').value;$('shopsBody').innerHTML=shops.filter(s=>(!f||s.status===f)&&(`${s.name} ${s.owner}`.toLowerCase().includes(q))).map(s=>`<tr><td><b>${s.name}</b></td><td>${s.owner}</td><td>${s.phone}</td><td>${badge(s.status)}</td><td>${s.status==='Pending'?`<button class="success" onclick="setShop(${s.id},'Approved')">Approve</button> <button class="danger" onclick="setShop(${s.id},'Rejected')">Reject</button>`:`<button class="secondary" onclick="setShop(${s.id},'${s.status==='Suspended'?'Approved':'Suspended'}')">${s.status==='Suspended'?'Activate':'Suspend'}</button>`}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">No shops found</td></tr>'; $('statShops').textContent=shops.filter(s=>s.status==='Approved').length}
+function setShop(id,status){let s=shops.find(x=>x.id===id);s.status=status;renderShops();renderQueue()}
+function renderQueue(){$('queue').innerHTML=shops.filter(s=>s.status==='Pending').map(s=>`<div class="barrow"><div style="flex:1"><b>${s.name}</b><div class="muted">${s.owner}</div></div><button class="success" onclick="setShop(${s.id},'Approved')">Approve</button></div>`).join('')||'<div class="empty">No pending shop approvals</div>'}
+function renderProducts(){let q=$('productSearch').value.toLowerCase(),f=$('productFilter').value;$('productsBody').innerHTML=products.filter(p=>(!f||p.status===f)&&(`${p.name} ${p.shop}`.toLowerCase().includes(q))).map(p=>`<tr><td><b>${p.name}</b></td><td>${p.shop}</td><td>₹${p.price}</td><td>${badge(p.status)}</td><td><button class="secondary" onclick="toggleProduct(${p.id})">${p.status==='Active'?'Hide':'Make active'}</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">No products found</td></tr>'}
+function toggleProduct(id){let p=products.find(x=>x.id===id);p.status=p.status==='Active'?'Hidden':'Active';renderProducts()}
+function renderOrders(){let q=$('orderSearch').value.toLowerCase(),f=$('orderFilter').value;$('ordersBody').innerHTML=orders.filter(o=>(!f||o.status===f)&&(`${o.id} ${o.customer}`.toLowerCase().includes(q))).map(o=>`<tr><td><b>${o.id}</b></td><td>${o.customer}</td><td>${o.shops}</td><td>${o.items}</td><td>${o.payment}</td><td>₹${o.total}</td><td>${badge(o.status)}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">No orders found</td></tr>'}
+function renderDeliveries(){$('deliveryBody').innerHTML=deliveries.map((d,i)=>`<tr><td>${d.order}</td><td>${d.shop}</td><td>₹${d.fee}</td><td>${badge(d.status)}</td><td><button class="secondary" onclick="deliveryNext(${i})">Update status</button></td></tr>`).join('')}
+function deliveryNext(i){let seq=['Pending','Assigned','Picked up','In transit','Delivered'];let d=deliveries[i];d.status=seq[(seq.indexOf(d.status)+1)%seq.length];renderDeliveries()}
+function openShopModal(){$('shopModal').classList.remove('hidden')}function closeShopModal(){$('shopModal').classList.add('hidden')}
+function addShop(){let name=$('newShopName').value.trim(),owner=$('newShopOwner').value.trim(),phone=$('newShopPhone').value.trim();if(!name||!owner||!phone){alert('Please fill all fields.');return}shops.push({id:Date.now(),name,owner,phone,status:'Pending'});$('newShopName').value=$('newShopOwner').value=$('newShopPhone').value='';closeShopModal();renderShops();renderQueue()}
+function saveSettings(){let c=Number($('commissionRate').value),d=Number($('deliveryFee').value);if(c<0||c>100||d<0){$('settingsMsg').textContent='Please enter valid values.';return}$('settingsMsg').textContent=`Saved in this demo: ${c}% commission and ₹${d} delivery fee per shop. These values are not yet connected to live checkout.`}
+$('recentOrders').innerHTML=orders.slice(0,3).map(o=>`<tr><td>${o.id}</td><td>${o.customer}</td><td>₹${o.total}</td><td>${badge(o.status)}</td></tr>`).join('');
+renderQueue();renderShops();
+$('langBtn').onclick=()=>{alert('Marathi language support will be added across the admin dashboard in the next UI pass.');};
+</script>
+</body></html>
